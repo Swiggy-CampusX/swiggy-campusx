@@ -36,7 +36,7 @@ export default async function Home() {
       <header className="flex items-center justify-between">
         <h1 className="text-2xl font-bold text-orange-500">Swiggy CampusX</h1>
         {user ? (
-          <Link href="/orders" className="underline">My orders</Link>
+          <div className="flex gap-4"><Link href="/profile" className="underline">My location</Link><Link href="/orders" className="underline">My orders</Link></div>
         ) : (
           <Link href="/login" className="underline">Log in</Link>
         )}
