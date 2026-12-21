@@ -34,5 +34,5 @@ export async function signup(formData: FormData) {
 
   if (error) redirect(`/login?message=${encodeURIComponent(error.message)}`);
   if (!data.session) redirect("/login?message=Check+your+email+to+confirm,+then+log+in");
-  redirect("/");
+  redirect("/profile");
 }

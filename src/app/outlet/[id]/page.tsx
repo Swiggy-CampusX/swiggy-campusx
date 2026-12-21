@@ -3,21 +3,25 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import Menu from "./menu";
+import { flames, getStats } from "@/lib/stats";
 
 export default async function OutletPage({
   params,
   searchParams,
 }: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ q?: string; veg?: string; now?: string }>;
+  searchParams: Promise<{ q?: string; veg?: string; now?: string; category?: string }>;
 }) {
   const { id } = await params;
-  const { q = "", veg, now } = await searchParams;
+  const { q = "", veg, now, category = "" } = await searchParams;
 
   const supabase = await createClient();
   const { data: outlet } = await supabase
     .from("outlets").select("name, college_id").eq("id", id).maybeSingle();
   if (!outlet) notFound();
+
+  const { data: allItems } = await supabase.from("food_items").select("category").eq("outlet_id", id).order("category");
+  const categories = [...new Set((allItems ?? []).map((i) => i.category).filter(Boolean))];
 
   let query = supabase
     .from("food_items")
@@ -26,7 +30,9 @@ export default async function OutletPage({
     .order("category")
     .order("name");
   if (q) query = query.ilike("name", `%${q}%`);
-  if (veg) query = query.eq("is_veg", true);
+  if (veg === "veg") query = query.eq("is_veg", true);
+  if (veg === "nonveg") query = query.eq("is_veg", false);
+  if (category) query = query.eq("category", category);
   if (now) query = query.not("availability", "in", "(out_of_stock,unavailable)");
 
   const { data: items, error } = await query;
@@ -35,6 +41,16 @@ export default async function OutletPage({
   const { data: locations } = await supabase
     .from("campus_locations").select("id, name")
     .eq("college_id", outlet.college_id).order("name");
+
+  const stats = await getStats();
+  const badges: Record<string, string> = {};
+  for (const s of stats) {
+    badges[s.food_item_id] = [
+      s.rating_count > 0 && `★ ${s.rating} (${s.rating_count})`,
+      "🔥".repeat(flames(s, stats)),
+      s.repeat_buyers > 0 && "Most Reordered",
+    ].filter(Boolean).join(" · ");
+  }
 
   return (
     <main className="mx-auto w-full max-w-xl p-4">
@@ -47,12 +63,20 @@ export default async function OutletPage({
       <Form action={`/outlet/${id}`} scroll={false} className="mt-3 flex flex-wrap items-center gap-3">
         <input name="q" defaultValue={q} placeholder="Search dishes"
           className="min-w-0 flex-1 rounded border p-2" />
-        <label><input type="checkbox" name="veg" value="1" defaultChecked={!!veg} /> Veg only</label>
+        <select name="category" defaultValue={category} className="rounded border bg-white p-2 text-black">
+          <option value="">All categories</option>
+          {categories.map((c) => <option key={c} value={c}>{c}</option>)}
+        </select>
+        <select name="veg" defaultValue={veg ?? ""} className="rounded border bg-white p-2 text-black">
+          <option value="">Veg and non-veg</option>
+          <option value="veg">Veg only</option>
+          <option value="nonveg">Non-veg only</option>
+        </select>
         <label><input type="checkbox" name="now" value="1" defaultChecked={!!now} /> Available now</label>
         <button className="rounded bg-orange-500 px-4 py-2 text-white">Apply</button>
       </Form>
 
-      <Menu key={id} outletId={id} items={items} locations={locations ?? []} />
+      <Menu key={id} outletId={id} items={items} locations={locations ?? []} badges={badges} />
     </main>
   );
 }
