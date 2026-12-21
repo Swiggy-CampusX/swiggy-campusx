@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import Menu from "./menu";
+import { flames, getStats } from "@/lib/stats";
 
 export default async function OutletPage({
   params,
@@ -36,6 +37,16 @@ export default async function OutletPage({
     .from("campus_locations").select("id, name")
     .eq("college_id", outlet.college_id).order("name");
 
+  const stats = await getStats();
+  const badges: Record<string, string> = {};
+  for (const s of stats) {
+    badges[s.food_item_id] = [
+      s.rating_count > 0 && `★ ${s.rating} (${s.rating_count})`,
+      "🔥".repeat(flames(s, stats)),
+      s.repeat_buyers > 0 && "Most Reordered",
+    ].filter(Boolean).join(" · ");
+  }
+
   return (
     <main className="mx-auto w-full max-w-xl p-4">
       <div className="flex justify-between">
@@ -52,7 +63,7 @@ export default async function OutletPage({
         <button className="rounded bg-orange-500 px-4 py-2 text-white">Apply</button>
       </Form>
 
-      <Menu key={id} outletId={id} items={items} locations={locations ?? []} />
+      <Menu key={id} outletId={id} items={items} locations={locations ?? []} badges={badges} />
     </main>
   );
 }

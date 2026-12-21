@@ -17,10 +17,11 @@ const labels: Record<string, string> = {
   unavailable: "Temporarily Unavailable",
 };
 
-export default function Menu({ outletId, items, locations }: {
+export default function Menu({ outletId, items, locations, badges }: {
   outletId: string;
   items: Item[];
   locations: { id: string; name: string }[];
+  badges: Record<string, string>;
 }) {
   const [cart, setCart] = useState<Cart>({});
   const [fulfilment, setFulfilment] = useState<"pickup" | "delivery">("pickup");
@@ -78,6 +79,7 @@ export default function Menu({ outletId, items, locations }: {
                   ₹{item.price} · {labels[item.availability]}
                   {item.is_sample && " · Sample data"}
                 </p>
+                {badges[item.id] && <p className="text-sm text-orange-500">{badges[item.id]}</p>}
               </div>
               {orderable && (cart[item.id] ? (
                 <div className="flex items-center gap-2">

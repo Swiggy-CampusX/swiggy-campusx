@@ -2,14 +2,14 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { logout } from "../../(auth)/login/actions";
-import { cancelOrder } from "./actions";
+import { cancelOrder, rateFood } from "./actions";
 import AutoRefresh from "./refresh";
 
 type Order = {
   id: string; status: string; fulfilment: string; total: number;
   scheduled_for: string | null; reject_reason: string | null;
   outlets: { name: string } | null;
-  order_items: { name: string; quantity: number }[];
+  order_items: { food_item_id: string | null; name: string; quantity: number }[];
 };
 
 export default async function OrdersPage() {
@@ -19,13 +19,16 @@ export default async function OrdersPage() {
 
   const { data, error } = await supabase
     .from("orders")
-    .select("id, status, fulfilment, total, scheduled_for, reject_reason, outlets(name), order_items(name, quantity)")
+    .select("id, status, fulfilment, total, scheduled_for, reject_reason, outlets(name), order_items(food_item_id, name, quantity)")
     .eq("student_id", user.id)
     .order("created_at", { ascending: false });
   if (error) throw new Error(error.message);
   const orders = (data ?? []) as unknown as Order[];
 
   const { data: coins } = await supabase.from("coin_transactions").select("coins");
+  const { data: reviews } = await supabase
+    .from("food_reviews").select("food_item_id").eq("student_id", user.id);
+  const rated = new Set((reviews ?? []).map((r: { food_item_id: string }) => r.food_item_id));
   const balance = (coins ?? []).reduce((sum: number, row: { coins: number }) => sum + row.coins, 0);
 
   return (
@@ -70,6 +73,28 @@ export default async function OrdersPage() {
                 ))}
               </div>
             )}
+            {["collected", "delivered"].includes(order.status) &&
+              order.order_items.map((item) => item.food_item_id && (
+                <details key={item.food_item_id} className="mt-3">
+                  <summary className="cursor-pointer text-orange-500">
+                    {rated.has(item.food_item_id) ? "Edit rating" : "Rate"}: {item.name}
+                  </summary>
+                  <form action={rateFood} className="mt-2 flex flex-col gap-2">
+                    <input type="hidden" name="item" value={item.food_item_id} />
+                    {[["taste", "Taste"], ["quality", "Quality"], ["quantity", "Quantity"], ["value", "Value for money"]].map(([key, label]) => (
+                      <label key={key} className="flex justify-between">
+                        {label}
+                        <select name={key} required defaultValue="" className="rounded border bg-white p-1 text-black">
+                          <option value="" disabled>Score</option>
+                          {[5, 4, 3, 2, 1].map((n) => <option key={n} value={n}>{n}</option>)}
+                        </select>
+                      </label>
+                    ))}
+                    <input name="comment" maxLength={300} placeholder="Comment (optional)" className="rounded border p-2" />
+                    <button className="rounded bg-orange-500 p-2 text-white">Save rating</button>
+                  </form>
+                </details>
+              ))}
             {order.status === "placed" && (
               <form action={cancelOrder}>
                 <input type="hidden" name="id" value={order.id} />
