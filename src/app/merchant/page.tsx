@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { logout } from "../(auth)/login/actions";
 import { updateStock } from "./actions";
+import Orders from "./orders";
 
 export default async function MerchantPage() {
   const supabase = await createClient();
@@ -27,6 +28,9 @@ export default async function MerchantPage() {
     <main className="mx-auto max-w-xl p-4">
       <h1 className="text-2xl font-bold">{outlet?.name ?? "No outlet assigned"}</h1>
 
+      {outlet && <Orders outletId={outlet.id} />}
+
+      <h2 className="mt-6 text-xl font-bold">Menu and stock</h2>
       {items?.map((item) => (
         <form key={item.id} action={updateStock} className="mt-4 rounded border p-3">
           <p className="font-medium">
