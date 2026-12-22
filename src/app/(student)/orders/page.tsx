@@ -34,7 +34,7 @@ export default async function OrdersPage() {
   const balance = (coins ?? []).reduce((sum: number, row: { coins: number }) => sum + row.coins, 0);
 
   return (
-    <main className="mx-auto w-full max-w-xl md:max-w-3xl px-4 pb-10">
+    <main className="mx-auto w-full max-w-xl md:max-w-4xl px-4 pb-10">
       <AutoRefresh />
       <div className="flex justify-between pt-4"><Link href="/" className="underline">All cafes</Link><Link href="/rewards" className="underline">Rewards</Link></div>
       <h1 className="mt-3 rounded-3xl bg-orange-600 p-5 text-3xl font-extrabold text-white">My orders</h1>

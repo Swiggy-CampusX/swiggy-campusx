@@ -33,7 +33,7 @@ export default async function Home() {
   const pill = "rounded-full bg-white/20 px-4 py-2 text-sm font-medium";
 
   return (
-    <main className="mx-auto w-full max-w-xl pb-10 md:max-w-5xl">
+    <main className="mx-auto w-full max-w-xl pb-10 md:max-w-4xl">
       <header className="rounded-b-3xl bg-orange-600 p-5 text-white md:mt-4 md:rounded-3xl">
         <h1 className="text-3xl font-extrabold tracking-tight">Swiggy CampusX</h1>
         <p className="mt-1">Skip the queue at VIT Bhopal</p>

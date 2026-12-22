@@ -25,7 +25,7 @@ export default async function MerchantPage() {
     : { data: [] };
 
   return (
-    <main className="mx-auto max-w-xl p-4">
+    <main className="mx-auto max-w-xl p-4 md:max-w-4xl">
       <h1 className="text-2xl font-bold">{outlet?.name ?? "No outlet assigned"}</h1>
 
       {outlet && <Orders outletId={outlet.id} />}

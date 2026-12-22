@@ -107,7 +107,7 @@ export default function Menu({ outletId, items, locations, badges, defaultLocati
       })}
 
       {lines.length > 0 && (
-        <a href="#cart" className="fixed inset-x-4 bottom-20 z-40 mx-auto flex max-w-xl items-center justify-between rounded-2xl bg-orange-600 p-4 font-bold text-white shadow-lg">
+        <a href="#cart" className="fixed inset-x-4 bottom-20 z-40 mx-auto flex max-w-xl items-center md:max-w-4xl justify-between rounded-2xl bg-orange-600 p-4 font-bold text-white shadow-lg">
           <span>{lines.reduce((n, [, l]) => n + l.qty, 0)} items</span>
           <span>View cart {"\u00B7"} {"\u20B9"}{subtotal}</span>
         </a>

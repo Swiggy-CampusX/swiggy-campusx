@@ -20,7 +20,7 @@ export default function BottomNav() {
     <>
       <div className="h-20" />
       <nav className="fixed inset-x-0 bottom-0 z-50 border-t border-gray-500/30 bg-background pb-[env(safe-area-inset-bottom)]">
-        <ul className="mx-auto flex max-w-xl">
+        <ul className="mx-auto flex max-w-xl md:max-w-4xl">
           {tabs.map((tab) => {
             const active = tab.href === "/"
               ? pathname === "/" || pathname.startsWith("/outlet")

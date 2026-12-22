@@ -38,7 +38,7 @@ export default async function ProfilePage({
         .from("colleges").select("name, campus_locations(id, name)");
 
     return (
-        <main className="mx-auto w-full max-w-xl md:max-w-3xl p-4">
+        <main className="mx-auto w-full max-w-xl md:max-w-4xl p-4">
             <Link href="/" className="underline">← All cafes</Link>
             <h1 className="mt-4 text-2xl font-bold">Your campus location</h1>
 
