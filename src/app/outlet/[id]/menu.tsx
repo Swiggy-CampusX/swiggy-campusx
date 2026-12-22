@@ -17,6 +17,14 @@ const labels: Record<string, string> = {
   unavailable: "Temporarily Unavailable",
 };
 
+const colours: Record<string, string> = {
+  available: "text-green-500",
+  limited: "text-amber-500",
+  almost_sold_out: "text-orange-500",
+  out_of_stock: "text-red-500",
+  unavailable: "text-red-500",
+};
+
 export default function Menu({ outletId, items, locations, badges, defaultLocationId }: {
   outletId: string;
   items: Item[];
@@ -79,7 +87,7 @@ export default function Menu({ outletId, items, locations, badges, defaultLocati
                   {item.name}
                 </p>
                 <p className="text-sm opacity-70">
-                  ₹{item.price} · {labels[item.availability]}
+                  ₹{item.price} · <span className={`font-semibold ${colours[item.availability]}`}>{labels[item.availability]}</span>
                   {item.is_sample && " · Sample data"}
                 </p>
                 {badges[item.id] && <p className="text-sm text-orange-500">{badges[item.id]}</p>}
