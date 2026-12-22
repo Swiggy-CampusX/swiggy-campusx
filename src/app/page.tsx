@@ -1,18 +1,41 @@
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { flames, getStats } from "@/lib/stats";
+import Cafes, { type CafeLocation } from "@/components/student/Cafes";
 
-type Location = { name: string; outlets: { id: string; name: string }[] };
+type Row = {
+  id: string;
+  name: string;
+  outlets: { id: string; name: string; food_items: { availability: string }[] }[];
+};
 
 export default async function Home() {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   const { data, error } = await supabase
     .from("campus_locations")
-    .select("name, outlets(id, name)")
+    .select("id, name, outlets(id, name, food_items(availability))")
     .order("name", { ascending: false });
   if (error) throw new Error(error.message);
-  const locations = ((data ?? []) as Location[]).filter((l) => l.outlets.length > 0);
+  const rows = (data ?? []) as unknown as Row[];
+
+  const locations: CafeLocation[] = rows
+    .map((l) => ({
+      id: l.id,
+      name: l.name,
+      outlets: l.outlets.map((o) => ({
+        id: o.id,
+        name: o.name,
+        total: o.food_items.length,
+        open: o.food_items.filter((f) => !["out_of_stock", "unavailable"].includes(f.availability)).length,
+      })),
+    }))
+    .filter((l) => l.outlets.length > 0);
+
+  const { data: profile } = user
+    ? await supabase.from("profiles").select("location_id").eq("id", user.id).maybeSingle()
+    : { data: null };
+  const myLocation = rows.find((r) => r.id === profile?.location_id)?.name;
 
   const stats = await getStats();
   const outletNames = new Map(
@@ -30,60 +53,59 @@ export default async function Home() {
         .sort((a, b) => b.repeat_buyers - a.repeat_buyers).slice(0, 5),
     },
   ];
-  const pill = "rounded-full bg-white/20 px-4 py-2 text-sm font-medium";
 
   return (
-    <main className="mx-auto w-full max-w-xl pb-10 md:max-w-4xl">
-      <header className="rounded-b-3xl bg-orange-600 p-5 text-white md:mt-4 md:rounded-3xl">
-        <h1 className="text-3xl font-extrabold tracking-tight">Swiggy CampusX</h1>
-        <p className="mt-1">Skip the queue at VIT Bhopal</p>
-        <nav className="mt-4 flex gap-2">
-          {user ? (
-            <>
-              <Link href="/orders" className={pill}>My orders</Link>
-              <Link href="/rewards" className={pill}>Rewards</Link>
-              <Link href="/profile" className={pill}>My location</Link>
-            </>
-          ) : (
-            <Link href="/login" className={pill}>Log in</Link>
-          )}
-        </nav>
-      </header>
+    <main className="mx-auto w-full max-w-xl px-4 pb-6 pt-4 md:max-w-4xl">
+      <div className="flex items-center justify-between">
+        <Link href={user ? "/profile" : "/login"} className="flex min-w-0 items-center gap-2">
+          <svg viewBox="0 0 24 24" className="h-7 w-7 shrink-0 text-brand" fill="currentColor" aria-hidden="true">
+            <path d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7Zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5Z" />
+          </svg>
+          <span className="min-w-0">
+            <span className="block text-xs font-medium text-gray-500">
+              {myLocation ? "Delivering to" : "VIT Bhopal"}
+            </span>
+            <span className="block truncate text-lg font-extrabold leading-tight">
+              {myLocation ?? (user ? "Choose your location" : "Log in to order")}
+            </span>
+          </span>
+        </Link>
+        <Link
+          href={user ? "/profile" : "/login"}
+          aria-label={user ? "Profile" : "Log in"}
+          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-surface"
+        >
+          <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+            <circle cx="12" cy="8" r="4" /><path d="M4 21a8 8 0 0 1 16 0" />
+          </svg>
+        </Link>
+      </div>
 
-      {highlights.map((group) => group.dishes.length > 0 && (
-        <section key={group.title} className="mt-6 px-4">
-          <h2 className="text-xl font-bold">{group.title}</h2>
-          <p className="text-sm opacity-70">Based on prototype test orders</p>
-          <div className="mt-3 flex gap-3 overflow-x-auto pb-2">
-            {group.dishes.map((dish) => (
-              <Link key={dish.food_item_id} href={`/outlet/${dish.outlet_id}?q=${encodeURIComponent(dish.name)}`}
-                className="flex w-44 shrink-0 flex-col justify-between gap-3 rounded-2xl bg-orange-500/15 p-4">
-                <span className="font-semibold">{dish.name}</span>
-                <span className="text-sm">
-                  {"\u{1F525}".repeat(flames(dish, stats))}
-                  <span className="block opacity-70">{outletNames.get(dish.outlet_id)}</span>
-                </span>
-              </Link>
-            ))}
-          </div>
-        </section>
-      ))}
+      <Cafes locations={locations}>
+        <p className="mt-5 text-sm font-medium text-gray-600">Every Cafe. Every Craving. Every Campus.</p>
 
-      {locations.map((location) => (
-        <section key={location.name} className="mt-6 px-4 md:grid md:grid-cols-2 md:gap-x-8">
-          <h2 className="text-xl font-bold md:col-span-2">{location.name}</h2>
-          {location.outlets.map((outlet) => (
-            <Link key={outlet.id} href={`/outlet/${outlet.id}`}
-              className="flex items-center gap-4 border-b border-gray-500/30 py-4">
-              <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-orange-600 text-xl font-bold text-white">
-                {outlet.name[0]}
-              </span>
-              <span className="flex-1 text-lg font-medium">{outlet.name}</span>
-              <span className="text-sm text-orange-500">View menu</span>
-            </Link>
-          ))}
-        </section>
-      ))}
+        {highlights.map((group) => group.dishes.length > 0 && (
+          <section key={group.title} className="mt-6">
+            <h2 className="text-xl font-extrabold">{group.title}</h2>
+            <p className="text-sm text-gray-500">Based on prototype test orders</p>
+            <div className="mt-3 flex gap-3 overflow-x-auto pb-2">
+              {group.dishes.map((dish) => (
+                <Link
+                  key={dish.food_item_id}
+                  href={`/outlet/${dish.outlet_id}?q=${encodeURIComponent(dish.name)}`}
+                  className="flex w-44 shrink-0 flex-col justify-between gap-3 rounded-2xl border border-gray-200 p-4"
+                >
+                  <span className="font-bold leading-snug">{dish.name}</span>
+                  <span className="text-sm">
+                    {"\u{1F525}".repeat(flames(dish, stats))}
+                    <span className="block text-xs text-gray-500">{outletNames.get(dish.outlet_id)}</span>
+                  </span>
+                </Link>
+              ))}
+            </div>
+          </section>
+        ))}
+      </Cafes>
     </main>
   );
 }
