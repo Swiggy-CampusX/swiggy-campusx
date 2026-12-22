@@ -22,9 +22,11 @@ export async function updateStock(formData: FormData) {
 
 export async function updateOrder(formData: FormData) {
   const supabase = await createClient();
+  const reason = String(formData.get("reason") ?? "").trim().slice(0, 120);
   const { error } = await supabase.rpc("update_order_status", {
     p_order: String(formData.get("id")),
     p_status: String(formData.get("status")),
+    p_reason: reason || null,
   });
   if (error) throw new Error(error.message);
   revalidatePath("/merchant");
