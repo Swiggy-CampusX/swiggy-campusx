@@ -42,6 +42,12 @@ export default async function OutletPage({
     .from("campus_locations").select("id, name")
     .eq("college_id", outlet.college_id).order("name");
 
+  const { data: { user } } = await supabase.auth.getUser();
+  const { data: profile } = user
+    ? await supabase.from("profiles").select("location_id").eq("id", user.id).maybeSingle()
+    : { data: null };
+  const defaultLocationId = profile?.location_id ?? undefined;
+
   const stats = await getStats();
   const badges: Record<string, string> = {};
   for (const s of stats) {
@@ -104,7 +110,7 @@ export default async function OutletPage({
         </section>
       )}
 
-      <Menu key={id} outletId={id} items={items} locations={locations ?? []} badges={badges} />
+      <Menu key={id} outletId={id} items={items} locations={locations ?? []} badges={badges} defaultLocationId={defaultLocationId} />
     </main>
   );
 }
