@@ -17,15 +17,18 @@ const labels: Record<string, string> = {
   unavailable: "Temporarily Unavailable",
 };
 
-export default function Menu({ outletId, items, locations, badges }: {
+export default function Menu({ outletId, items, locations, badges, defaultLocationId }: {
   outletId: string;
   items: Item[];
   locations: { id: string; name: string }[];
+  defaultLocationId?: string;
   badges: Record<string, string>;
 }) {
   const [cart, setCart] = useState<Cart>({});
   const [fulfilment, setFulfilment] = useState<"pickup" | "delivery">("pickup");
-  const [locationId, setLocationId] = useState(locations[0]?.id ?? "");
+  const [locationId, setLocationId] = useState(
+    locations.some((l) => l.id === defaultLocationId) ? defaultLocationId! : locations[0]?.id ?? ""
+  );
   const [time, setTime] = useState("");
   const [error, setError] = useState("");
   const [pending, startTransition] = useTransition();

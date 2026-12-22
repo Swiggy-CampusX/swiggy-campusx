@@ -32,11 +32,11 @@ export default async function OrdersPage() {
   const balance = (coins ?? []).reduce((sum: number, row: { coins: number }) => sum + row.coins, 0);
 
   return (
-    <main className="mx-auto w-full max-w-xl p-4">
+    <main className="mx-auto w-full max-w-xl px-4 pb-10">
       <AutoRefresh />
-      <Link href="/" className="underline">← All cafes</Link>
-      <h1 className="mt-2 text-2xl font-bold">My orders</h1>
-      <p className="mt-3 rounded-xl bg-orange-500 p-4 text-lg font-bold text-white">
+      <div className="flex justify-between pt-4"><Link href="/" className="underline">All cafes</Link><Link href="/rewards" className="underline">Rewards</Link></div>
+      <h1 className="mt-3 rounded-3xl bg-orange-600 p-5 text-3xl font-extrabold text-white">My orders</h1>
+      <p className="mt-3 rounded-2xl bg-orange-500/15 p-4 text-lg font-bold">
         SVIGITY Coins: {balance}
       </p>
 
@@ -48,7 +48,7 @@ export default async function OrdersPage() {
           : ["placed", "accepted", "preparing", "ready", "collected"];
         const current = steps.indexOf(order.status);
         return (
-          <div key={order.id} className="mt-4 rounded-xl border p-4">
+          <div key={order.id} className="mt-4 rounded-2xl border border-gray-500/30 p-4">
             <p className="font-bold">{order.outlets?.name} · ₹{order.total}</p>
             <p className="text-sm opacity-70">
               #{order.id.slice(0, 6)} · {order.fulfilment}
@@ -91,7 +91,7 @@ export default async function OrdersPage() {
                       </label>
                     ))}
                     <input name="comment" maxLength={300} placeholder="Comment (optional)" className="rounded border p-2" />
-                    <button className="rounded bg-orange-500 p-2 text-white">Save rating</button>
+                    <button className="rounded-xl bg-orange-600 p-2 font-bold text-white">Save rating</button>
                   </form>
                 </details>
               ))}
