@@ -41,6 +41,7 @@ export default async function Home() {
           {user ? (
             <>
               <Link href="/orders" className={pill}>My orders</Link>
+              <Link href="/rewards" className={pill}>Rewards</Link>
               <Link href="/profile" className={pill}>My location</Link>
             </>
           ) : (
