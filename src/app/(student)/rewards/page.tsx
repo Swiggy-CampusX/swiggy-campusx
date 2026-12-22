@@ -2,6 +2,8 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 
+export const metadata = { title: "Rewards" };
+
 export default async function RewardsPage() {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();

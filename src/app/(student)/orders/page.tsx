@@ -12,6 +12,8 @@ type Order = {
   order_items: { food_item_id: string | null; name: string; quantity: number }[];
 };
 
+export const metadata = { title: "Orders" };
+
 export default async function OrdersPage() {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();

@@ -1,5 +1,7 @@
 import { login, signup } from "./actions";
 
+export const metadata = { title: "Log in" };
+
 export default async function LoginPage({
   searchParams,
 }: {
