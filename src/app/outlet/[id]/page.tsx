@@ -17,10 +17,11 @@ export default async function OutletPage({
 
   const supabase = await createClient();
   const { data: outlet } = await supabase
-    .from("outlets").select("name, college_id").eq("id", id).maybeSingle();
+    .from("outlets").select("name, college_id, location_id").eq("id", id).maybeSingle();
   if (!outlet) notFound();
 
   const { data: allItems } = await supabase.from("food_items").select("category").eq("outlet_id", id).order("category");
+  const total = allItems?.length ?? 0;
   const categories = [...new Set((allItems ?? []).map((i) => i.category).filter(Boolean))];
 
   let query = supabase
@@ -41,6 +42,7 @@ export default async function OutletPage({
   const { data: locations } = await supabase
     .from("campus_locations").select("id, name")
     .eq("college_id", outlet.college_id).order("name");
+  const locationName = (locations ?? []).find((l) => l.id === outlet.location_id)?.name;
 
   const { data: { user } } = await supabase.auth.getUser();
   const { data: profile } = user
@@ -52,10 +54,10 @@ export default async function OutletPage({
   const badges: Record<string, string> = {};
   for (const s of stats) {
     badges[s.food_item_id] = [
-      s.rating_count > 0 && `★ ${s.rating} (${s.rating_count})`,
-      "🔥".repeat(flames(s, stats)),
+      s.rating_count > 0 && `\u2605 ${s.rating} (${s.rating_count})`,
+      "\u{1F525}".repeat(flames(s, stats)),
       s.repeat_buyers > 0 && "Most Reordered",
-    ].filter(Boolean).join(" · ");
+    ].filter(Boolean).join(" \u00B7 ");
   }
 
   // "People also like": shown when the student searched and found a dish
@@ -68,43 +70,82 @@ export default async function OutletPage({
     : { data: [] };
   const suggestions = (suggestionData ?? []) as Suggestion[];
 
-  return (
-    <main className="mx-auto w-full max-w-xl md:max-w-4xl p-4">
-      <div className="flex justify-between">
-        <Link href="/" className="underline">← All cafes</Link>
-        <Link href="/orders" className="underline">My orders</Link>
-      </div>
-      <h1 className="mt-3 rounded-3xl bg-orange-600 p-5 text-3xl font-extrabold text-white">{outlet.name}</h1>
+  // Links for the filter chips keep the other filters in place
+  const current: Record<string, string | undefined> = { q, veg, now, category };
+  const link = (change: Record<string, string | undefined>) => {
+    const params = new URLSearchParams();
+    for (const [k, v] of Object.entries({ ...current, ...change })) if (v) params.set(k, v);
+    const s = params.toString();
+    return s ? `/outlet/${id}?${s}` : `/outlet/${id}`;
+  };
+  const chip = (active: boolean) =>
+    `shrink-0 flex items-center gap-1.5 rounded-full border px-4 py-1.5 text-sm font-bold ${
+      active ? "border-brand bg-orange-50 text-brand-dark" : "border-gray-300 bg-white text-gray-700"
+    }`;
 
-      <Form action={`/outlet/${id}`} scroll={false} className="mt-3 flex flex-wrap items-center gap-3">
-        <input name="q" defaultValue={q} placeholder="Search dishes"
-          className="min-w-0 flex-1 rounded border p-2" />
-        <select name="category" defaultValue={category} className="rounded border bg-white p-2 text-black">
-          <option value="">All categories</option>
-          {categories.map((c) => <option key={c} value={c}>{c}</option>)}
-        </select>
-        <select name="veg" defaultValue={veg ?? ""} className="rounded border bg-white p-2 text-black">
-          <option value="">Veg and non-veg</option>
-          <option value="veg">Veg only</option>
-          <option value="nonveg">Non-veg only</option>
-        </select>
-        <label><input type="checkbox" name="now" value="1" defaultChecked={!!now} /> Available now</label>
-        <button className="rounded bg-orange-500 px-4 py-2 text-white">Apply</button>
-      </Form>
+  return (
+    <main className="mx-auto w-full max-w-xl px-4 pt-4 md:max-w-4xl">
+      <div className="flex items-center gap-3">
+        <Link href="/" aria-label="Back to cafes" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-surface">
+          <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M15 5 8 12l7 7" />
+          </svg>
+        </Link>
+        <div className="min-w-0">
+          <h1 className="truncate text-2xl font-extrabold leading-tight">{outlet.name}</h1>
+          <p className="text-sm text-gray-600">
+            {locationName ? `${locationName}, ` : ""}{total} dishes on the menu
+          </p>
+        </div>
+      </div>
+
+      <div className="sticky top-0 z-30 -mx-4 mt-3 bg-white px-4 pb-3 pt-2">
+        <Form action={`/outlet/${id}`} scroll={false} className="relative">
+          <svg viewBox="0 0 24 24" className="absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-gray-500" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" />
+          </svg>
+          <input name="q" defaultValue={q} placeholder={`Search in ${outlet.name}`} aria-label="Search dishes"
+            className="w-full rounded-xl bg-surface py-3 pl-12 pr-4 font-medium outline-none placeholder:text-gray-500 focus:ring-2 focus:ring-brand/40" />
+          {veg && <input type="hidden" name="veg" value={veg} />}
+          {now && <input type="hidden" name="now" value={now} />}
+          {category && <input type="hidden" name="category" value={category} />}
+        </Form>
+
+        <div className="mt-3 flex gap-2 overflow-x-auto [scrollbar-width:none]">
+          <Link scroll={false} href={link({ veg: veg === "veg" ? undefined : "veg" })} className={chip(veg === "veg")}>
+            <span className="h-2.5 w-2.5 rounded-full bg-green-600" />Veg
+          </Link>
+          <Link scroll={false} href={link({ veg: veg === "nonveg" ? undefined : "nonveg" })} className={chip(veg === "nonveg")}>
+            <span className="h-2.5 w-2.5 rounded-full bg-red-600" />Non-veg
+          </Link>
+          <Link scroll={false} href={link({ now: now ? undefined : "1" })} className={chip(!!now)}>
+            Available now
+          </Link>
+        </div>
+
+        {categories.length > 1 && (
+          <div className="mt-2 flex gap-2 overflow-x-auto [scrollbar-width:none]">
+            <Link scroll={false} href={link({ category: undefined })} className={chip(!category)}>All</Link>
+            {categories.map((c) => (
+              <Link scroll={false} key={c} href={link({ category: c })} className={chip(category === c)}>{c}</Link>
+            ))}
+          </div>
+        )}
+      </div>
 
       {suggestions.length > 0 && (
-        <section className="mt-5 rounded-2xl border border-orange-500 p-4">
-          <h2 className="font-bold">People who eat {items[0].name} also like</h2>
+        <section className="mt-3 rounded-2xl border border-gray-200 bg-orange-50 p-4">
+          <h2 className="font-extrabold">People who eat {items[0].name} also like</h2>
           {suggestions.map((d) => (
             <Link key={d.food_item_id} href={`/outlet/${d.outlet_id}?q=${encodeURIComponent(d.name)}`}
               className="mt-2 flex justify-between gap-3">
-              <span>
+              <span className="font-semibold">
                 {d.name}
-                <span className="block text-sm opacity-70">
-                  {d.outlet_name} · {d.source === "co-buyers" ? "ordered together by students" : "similar dish"}
+                <span className="block text-sm font-normal text-gray-600">
+                  {d.outlet_name} {"\u00B7"} {d.source === "co-buyers" ? "ordered together by students" : "similar dish"}
                 </span>
               </span>
-              <span>₹{d.price}</span>
+              <span className="font-bold">{"\u20B9"}{d.price}</span>
             </Link>
           ))}
         </section>
