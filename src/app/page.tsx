@@ -55,7 +55,7 @@ export default async function Home() {
   ];
 
   return (
-    <main className="mx-auto w-full max-w-xl px-4 pb-6 pt-4 md:max-w-4xl">
+    <main className="mx-auto w-full max-w-xl px-4 pb-6 pt-4 md:max-w-6xl">
       <div className="flex items-center justify-between">
         <Link href={user ? "/profile" : "/login"} className="flex min-w-0 items-center gap-2">
           <svg viewBox="0 0 24 24" className="h-7 w-7 shrink-0 text-brand" fill="currentColor" aria-hidden="true">

@@ -44,7 +44,7 @@ export default function Cafes({
       {shown.map((location) => (
         <section key={location.id} className="mt-8">
           <h2 className="text-xl font-extrabold">{location.name}</h2>
-          <div className="mt-3 grid gap-4 md:grid-cols-2">
+          <div className="mt-3 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
             {location.outlets.map((o) => (
               <Link key={o.id} href={`/outlet/${o.id}`} className="block overflow-hidden rounded-2xl border border-gray-200 transition-shadow hover:shadow-md">
                 <div className="flex h-32 items-center justify-center bg-gradient-to-br from-orange-100 to-orange-300 text-6xl font-extrabold text-brand-dark/70">

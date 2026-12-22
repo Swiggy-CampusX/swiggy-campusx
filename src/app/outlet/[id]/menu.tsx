@@ -148,7 +148,7 @@ export default function Menu({ outletId, items, locations, badges, defaultLocati
           <div className="h-24" />
           <button
             onClick={() => setOpen(true)}
-            className="fixed inset-x-4 bottom-20 z-40 mx-auto flex max-w-xl items-center justify-between rounded-xl bg-green-700 px-4 py-3 text-white shadow-lg md:max-w-4xl"
+            className="fixed inset-x-4 bottom-20 md:bottom-6 z-40 mx-auto flex max-w-xl items-center justify-between rounded-xl bg-green-700 px-4 py-3 text-white shadow-lg md:max-w-4xl"
           >
             <span className="font-bold">
               {count} {count === 1 ? "item" : "items"} <span className="opacity-80">| {rupee}{subtotal}</span>

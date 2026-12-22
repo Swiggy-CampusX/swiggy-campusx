@@ -99,7 +99,7 @@ export default async function OutletPage({
         </div>
       </div>
 
-      <div className="sticky top-0 z-30 -mx-4 mt-3 bg-white px-4 pb-3 pt-2">
+      <div className="sticky top-0 z-30 md:top-16 -mx-4 mt-3 bg-white px-4 pb-3 pt-2">
         <Form action={`/outlet/${id}`} scroll={false} className="relative">
           <svg viewBox="0 0 24 24" className="absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-gray-500" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
             <circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" />

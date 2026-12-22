@@ -12,19 +12,24 @@ const tabs = [
 
 const hidden = ["/login", "/merchant", "/admin", "/delivery", "/api"];
 
+function isActive(pathname: string, href: string) {
+  return href === "/"
+    ? pathname === "/" || pathname.startsWith("/outlet")
+    : pathname.startsWith(href);
+}
+
+// Phones: tab bar at the bottom of the screen
 export default function BottomNav() {
   const pathname = usePathname();
   if (hidden.some((p) => pathname.startsWith(p))) return null;
 
   return (
-    <>
+    <div className="md:hidden">
       <div className="h-20" />
       <nav className="fixed inset-x-0 bottom-0 z-50 border-t border-gray-500/30 bg-background pb-[env(safe-area-inset-bottom)]">
-        <ul className="mx-auto flex max-w-xl md:max-w-4xl">
+        <ul className="mx-auto flex max-w-xl">
           {tabs.map((tab) => {
-            const active = tab.href === "/"
-              ? pathname === "/" || pathname.startsWith("/outlet")
-              : pathname.startsWith(tab.href);
+            const active = isActive(pathname, tab.href);
             return (
               <li key={tab.href} className="flex-1">
                 <Link
@@ -40,6 +45,40 @@ export default function BottomNav() {
           })}
         </ul>
       </nav>
-    </>
+    </div>
+  );
+}
+
+// Laptops: navigation bar at the top of the page
+export function TopNav() {
+  const pathname = usePathname();
+  if (hidden.some((p) => pathname.startsWith(p))) return null;
+
+  return (
+    <header className="sticky top-0 z-50 hidden h-16 border-b border-gray-200 bg-white md:block">
+      <div className="mx-auto flex h-full max-w-6xl items-center justify-between px-4">
+        <Link href="/" className="text-xl font-extrabold tracking-tight text-brand-dark">
+          Swiggy CampusX
+        </Link>
+        <nav aria-label="Main">
+          <ul className="flex gap-2">
+            {tabs.map((tab) => {
+              const active = isActive(pathname, tab.href);
+              return (
+                <li key={tab.href}>
+                  <Link
+                    href={tab.href}
+                    aria-current={active ? "page" : undefined}
+                    className={`rounded-full px-4 py-2 font-bold ${active ? "bg-orange-50 text-brand-dark" : "text-gray-600 hover:bg-surface"}`}
+                  >
+                    {tab.label}
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+        </nav>
+      </div>
+    </header>
   );
 }

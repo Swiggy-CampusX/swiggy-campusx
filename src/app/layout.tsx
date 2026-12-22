@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Figtree } from "next/font/google";
 import "./globals.css";
-import BottomNav from "@/components/student/BottomNav";
+import BottomNav, { TopNav } from "@/components/student/BottomNav";
 
 const figtree = Figtree({
   variable: "--font-figtree",
@@ -18,7 +18,7 @@ export const viewport: Viewport = { themeColor: "#fc8019" };
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className={`${figtree.variable} h-full antialiased`}>
-      <body className="min-h-full flex flex-col">{children}<BottomNav /></body>
+      <body className="min-h-full flex flex-col"><TopNav />{children}<BottomNav /></body>
     </html>
   );
 }
