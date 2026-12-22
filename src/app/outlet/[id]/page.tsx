@@ -69,7 +69,7 @@ export default async function OutletPage({
   const suggestions = (suggestionData ?? []) as Suggestion[];
 
   return (
-    <main className="mx-auto w-full max-w-xl p-4">
+    <main className="mx-auto w-full max-w-xl md:max-w-3xl p-4">
       <div className="flex justify-between">
         <Link href="/" className="underline">← All cafes</Link>
         <Link href="/orders" className="underline">My orders</Link>
