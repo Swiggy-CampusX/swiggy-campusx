@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { login, signup } from "./actions";
+import PasswordInput from "@/components/shared/PasswordInput";
 
 export const metadata = { title: "Log in" };
 
@@ -64,7 +65,7 @@ export default async function LoginPage({
             <form action={login} className="mt-5 flex flex-col gap-3">
               <h2 className="text-xl font-extrabold">Welcome back</h2>
               <input name="email" type="email" autoComplete="email" placeholder="Email" required aria-label="Email" className={input} />
-              <input name="password" type="password" autoComplete="current-password" placeholder="Password" required aria-label="Password" className={input} />
+              <PasswordInput name="password" autoComplete="current-password" placeholder="Password" required aria-label="Password" className={input} />
               {error && <p role="alert" className="text-sm font-semibold text-red-600">Wrong email or password.</p>}
               <button className="mt-1 w-full rounded-xl bg-brand-dark p-3.5 text-lg font-extrabold text-white">Log in</button>
               <p className="text-center text-sm text-gray-600">
@@ -76,7 +77,7 @@ export default async function LoginPage({
               <h2 className="text-xl font-extrabold">Create your account</h2>
               <input name="name" autoComplete="name" placeholder="Full name" required aria-label="Full name" className={input} />
               <input name="email" type="email" autoComplete="email" placeholder="Email" required aria-label="Email" className={input} />
-              <input name="password" type="password" autoComplete="new-password" placeholder="Password (6+ characters)" minLength={6} required aria-label="Password" className={input} />
+              <PasswordInput name="password" autoComplete="new-password" placeholder="Password (6+ characters)" minLength={6} required aria-label="Password" className={input} />
               <button className="mt-1 w-full rounded-xl bg-brand-dark p-3.5 text-lg font-extrabold text-white">Create account</button>
               <p className="text-center text-sm text-gray-600">
                 Already have an account? <Link href="/login" className="font-bold text-brand-dark underline">Log in</Link>
