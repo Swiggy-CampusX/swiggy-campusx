@@ -55,7 +55,7 @@ export default function Menu({ outletId, items, locations, badges }: {
     });
   }
 
-  const step = "rounded bg-orange-500 px-3 py-1 text-white";
+  const step = "rounded-full bg-orange-600 px-4 py-2 font-bold text-white";
   const field = "rounded border bg-white p-2 text-black";
 
   return (
@@ -67,11 +67,11 @@ export default function Menu({ outletId, items, locations, badges }: {
         return (
           <div key={item.id}>
             {item.category !== items[index - 1]?.category && (
-              <h2 className="mt-6 text-lg font-bold">{item.category}</h2>
+              <h2 className="mt-8 text-xl font-bold text-orange-500">{item.category}</h2>
             )}
-            <div className="mt-2 flex items-center justify-between gap-3 rounded-xl border p-3">
+            <div className="flex items-center justify-between gap-3 border-b border-gray-500/30 py-4">
               <div>
-                <p className="font-medium">
+                <p className="text-lg font-semibold">
                   <span className={item.is_veg ? "text-green-500" : "text-red-500"}>● </span>
                   {item.name}
                 </p>

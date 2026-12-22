@@ -58,7 +58,7 @@ export default async function OutletPage({
         <Link href="/" className="underline">← All cafes</Link>
         <Link href="/orders" className="underline">My orders</Link>
       </div>
-      <h1 className="mt-2 text-2xl font-bold">{outlet.name}</h1>
+      <h1 className="mt-3 rounded-3xl bg-orange-600 p-5 text-3xl font-extrabold text-white">{outlet.name}</h1>
 
       <Form action={`/outlet/${id}`} scroll={false} className="mt-3 flex flex-wrap items-center gap-3">
         <input name="q" defaultValue={q} placeholder="Search dishes"
