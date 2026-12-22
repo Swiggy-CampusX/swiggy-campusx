@@ -32,7 +32,7 @@ export async function signup(formData: FormData) {
     options: { data: { full_name: String(formData.get("name")) } },
   });
 
-  if (error) redirect(`/login?message=${encodeURIComponent(error.message)}`);
+  if (error) redirect(`/login?mode=signup&message=${encodeURIComponent(error.message)}`);
   if (!data.session) redirect("/login?message=Check+your+email+to+confirm,+then+log+in");
   redirect("/profile");
 }
