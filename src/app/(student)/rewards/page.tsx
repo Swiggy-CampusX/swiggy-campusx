@@ -22,7 +22,7 @@ export default async function RewardsPage() {
   const balance = history.reduce((sum, row) => sum + row.coins, 0);
 
   return (
-    <main className="mx-auto w-full max-w-xl pb-10">
+    <main className="mx-auto w-full max-w-xl md:max-w-3xl pb-10">
       <header className="rounded-b-3xl bg-orange-600 p-5 text-white">
         <Link href="/" className="text-sm underline">Back to cafes</Link>
         <h1 className="mt-3 text-3xl font-extrabold tracking-tight">{coinName}</h1>

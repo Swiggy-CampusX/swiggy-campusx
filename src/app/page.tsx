@@ -33,8 +33,8 @@ export default async function Home() {
   const pill = "rounded-full bg-white/20 px-4 py-2 text-sm font-medium";
 
   return (
-    <main className="mx-auto w-full max-w-xl pb-10">
-      <header className="rounded-b-3xl bg-orange-600 p-5 text-white">
+    <main className="mx-auto w-full max-w-xl pb-10 md:max-w-5xl">
+      <header className="rounded-b-3xl bg-orange-600 p-5 text-white md:mt-4 md:rounded-3xl">
         <h1 className="text-3xl font-extrabold tracking-tight">Swiggy CampusX</h1>
         <p className="mt-1">Skip the queue at VIT Bhopal</p>
         <nav className="mt-4 flex gap-2">
@@ -70,8 +70,8 @@ export default async function Home() {
       ))}
 
       {locations.map((location) => (
-        <section key={location.name} className="mt-6 px-4">
-          <h2 className="text-xl font-bold">{location.name}</h2>
+        <section key={location.name} className="mt-6 px-4 md:grid md:grid-cols-2 md:gap-x-8">
+          <h2 className="text-xl font-bold md:col-span-2">{location.name}</h2>
           {location.outlets.map((outlet) => (
             <Link key={outlet.id} href={`/outlet/${outlet.id}`}
               className="flex items-center gap-4 border-b border-gray-500/30 py-4">
