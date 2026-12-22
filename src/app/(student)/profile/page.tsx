@@ -20,6 +20,8 @@ async function save(formData: FormData) {
     redirect(`/profile?status=${error ? "error" : "saved"}`);
 }
 
+export const metadata = { title: "My location" };
+
 export default async function ProfilePage({
     searchParams,
 }: {

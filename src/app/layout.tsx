@@ -14,7 +14,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Swiggy CampusX",
+  title: { default: "Swiggy CampusX", template: "%s \u00B7 Swiggy CampusX" },
   description: "Campus food discovery and preordering",
 };
 
