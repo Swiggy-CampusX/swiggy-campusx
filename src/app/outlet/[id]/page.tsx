@@ -52,6 +52,16 @@ export default async function OutletPage({
     ].filter(Boolean).join(" · ");
   }
 
+  // "People also like": shown when the student searched and found a dish
+  type Suggestion = {
+    food_item_id: string; outlet_id: string; outlet_name: string;
+    name: string; price: number; source: string;
+  };
+  const { data: suggestionData } = q && items.length > 0
+    ? await supabase.rpc("also_liked", { p_item: items[0].id, p_limit: 4 })
+    : { data: [] };
+  const suggestions = (suggestionData ?? []) as Suggestion[];
+
   return (
     <main className="mx-auto w-full max-w-xl p-4">
       <div className="flex justify-between">
@@ -75,6 +85,24 @@ export default async function OutletPage({
         <label><input type="checkbox" name="now" value="1" defaultChecked={!!now} /> Available now</label>
         <button className="rounded bg-orange-500 px-4 py-2 text-white">Apply</button>
       </Form>
+
+      {suggestions.length > 0 && (
+        <section className="mt-5 rounded-2xl border border-orange-500 p-4">
+          <h2 className="font-bold">People who eat {items[0].name} also like</h2>
+          {suggestions.map((d) => (
+            <Link key={d.food_item_id} href={`/outlet/${d.outlet_id}?q=${encodeURIComponent(d.name)}`}
+              className="mt-2 flex justify-between gap-3">
+              <span>
+                {d.name}
+                <span className="block text-sm opacity-70">
+                  {d.outlet_name} · {d.source === "co-buyers" ? "ordered together by students" : "similar dish"}
+                </span>
+              </span>
+              <span>₹{d.price}</span>
+            </Link>
+          ))}
+        </section>
+      )}
 
       <Menu key={id} outletId={id} items={items} locations={locations ?? []} badges={badges} />
     </main>
