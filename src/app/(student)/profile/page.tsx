@@ -42,7 +42,7 @@ export default async function ProfilePage({
 
             <form action={save} className="mt-4 flex flex-col gap-3">
                 <select name="location" required defaultValue={profile?.location_id ?? ""}
-                    className="rounded border bg-white p-3 text-black">
+                    className="rounded-xl border bg-white p-3 text-black">
                     <option value="" disabled>Choose your college and location</option>
                     {colleges?.map((college) => (
                         <optgroup key={college.name} label={college.name}>
@@ -52,7 +52,7 @@ export default async function ProfilePage({
                         </optgroup>
                     ))}
                 </select>
-                <button className="rounded-xl bg-orange-500 p-3 font-bold text-white">Save</button>
+                <button className="rounded-xl bg-orange-600 p-3 font-bold text-white">Save</button>
                 {status === "saved" && <p className="text-green-500">Saved!</p>}
                 {status === "error" && <p className="text-red-500">Could not save. Try again.</p>}
             </form>
